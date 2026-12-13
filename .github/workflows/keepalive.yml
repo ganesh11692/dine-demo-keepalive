@@ -2,7 +2,7 @@ name: keep-alive
 
 # Render's free web instance spins down after 15 minutes without inbound
 # traffic, and the first request after that waits 35-50 seconds. This pings the
-# demo host every 10 minutes during the hours a prospect is likely to open it,
+# demo host every 5 minutes during the hours a prospect is likely to open it,
 # which keeps the instance warm and the first click fast.
 #
 # The URL is stored as the repository secret DEMO_URL, never in this file.
@@ -13,7 +13,7 @@ name: keep-alive
 
 on:
   schedule:
-    - cron: '*/10 2-16 * * *'
+    - cron: '*/5 2-16 * * *'
   workflow_dispatch:
 
 jobs:
