@@ -1,0 +1,32 @@
+name: keep-alive
+
+# Render's free web instance spins down after 15 minutes without inbound
+# traffic, and the first request after that waits 35-50 seconds. This pings the
+# demo host every 10 minutes during the hours a prospect is likely to open it,
+# which keeps the instance warm and the first click fast.
+#
+# The URL is stored as the repository secret DEMO_URL, never in this file.
+# The window is 02:00-16:59 UTC = 07:30-22:29 IST. Outside it the host sleeps
+# on purpose: Render's free plan allows 750 instance hours a month per
+# workspace, and a service kept awake 24/7 uses about 744 of them, leaving
+# nothing for the staging service.
+
+on:
+  schedule:
+    - cron: '*/10 2-16 * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping the demo host
+        env:
+          DEMO_URL: ${{ secrets.DEMO_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DEMO_URL:-}" ]; then echo "DEMO_URL secret is not set"; exit 1; fi
+          code=$(curl -s -o /dev/null -m 90 -w '%{http_code}' "$DEMO_URL")
+          echo "status $code at $(date -u +%H:%M:%SZ)"
+          [ "$code" = "200" ] || exit 1
